@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReelShuffle | Şık Rastgele Reels</title>
+    <style>
+        /* Global Stiller & Karanlık Tema */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { 
+            background-color: #0f0f0f; 
+            color: #fafafa; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+
+        /* Ana Konteyner */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: #1a1a1a;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border: 1px solid #2a2a2a;
+            text-align: center;
+        }
+
+        /* Başlık */
+        h1 { 
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        /* Toplu Giriş Alanı (Görseldeki Alanın Şık Hali) */
+        textarea {
+            width: 100%;
+            height: 120px;
+            background-color: #262626;
+            color: #fafafa;
+            border: 1px solid #363636;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 0.9rem;
+            resize: none;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #fd1d1d;
+        }
+        textarea::placeholder { color: #8e8e8e; }
+
+        /* Buton Grubu */
+        .btn-group { display: flex; gap: 10px; margin-bottom: 25px; }
+
+        /* Genel Buton Stili */
+        button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            font-size: 0.9rem;
+        }
+        button:active { transform: scale(0.98); }
+        button:hover { opacity: 0.9; }
+
+        /* "Tümünü Listeye Ekle" Butonu (Görseldeki Butonun Şık Hali) */
+        .btn-add-bulk {
+            background-color: #363636;
+            color: white;
+            border: 1px solid #444;
+        }
+
+        /* Temizle Butonu */
+        .btn-clear { background-color: #833ab4; color: white; }
+
+        /* Rastgele Seç Butonu (Ana Eylem) */
+        .btn-shuffle {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #fd1d1d, #fcb045);
+            color: white;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        /* Sonuç Alanı */
+        .result-card {
+            background-color: #262626;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 25px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px dashed #444;
+        }
+        #statusText { color: #8e8e8e; font-size: 0.9rem; margin-bottom: 15px; }
+
+        /* Şık İzle Butonu (Başta Gizli) */
+        #openBtn {
+            display: none;
+            background-color: #fafafa;
+            color: black;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        #openBtn:hover { background-color: #dbdbdb; }
+
+        /* Sayaç */
+        .count-badge {
+            font-size: 0.8rem;
+            color: #8e8e8e;
+            margin-top: 20px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <h1>ReelShuffle Pro</h1>
+        
+        <textarea id="bulkInput" placeholder="Kopyaladığın Reels linkini buraya yapıştır..."></textarea>
+        
+        <div class="btn-group">
+            <button class="btn-clear" onclick="clearList()">Listeyi Sil</button>
+            <button class="btn-add-bulk" onclick="addBulkLinks()">Tümünü Ekle</button>
+        </div>
+
+        <button class="btn-shuffle" onclick="shuffleReel()">RASTGELE SEÇ 🎲</button>
+        
+        <div class="result-card" id="resultCard">
+            <p id="statusText">Henüz link seçilmedi.</p>
+            <a id="openBtn" target="_blank">Reels'ı Aç 🎬</a>
+        </div>
+
+        <span class="count-badge" id="listCount">Liste: 0 link</span>
+    </div>
+
+    <script>
+        // Verileri tarayıcı hafızasından (localStorage) yükle
+        let reels = JSON.parse(localStorage.getItem('myReels')) || [];
+        updateUI();
+
+        function addBulkLinks() {
+            const bulkInput = document.getElementById('bulkInput');
+            if (!bulkInput.value.trim()) return alert("Önce link yapıştır!");
+
+            const lines = bulkInput.value.split('\n'); // Her satırı ayrı link sayar
+            let addedCount = 0;
+            
+            lines.forEach(line => {
+                let cleanLink = line.trim();
+                // Basit bir doğrulama: instagram içeriyorsa ekle
+                if(cleanLink.includes("instagram.com")) {
+                    reels.push(cleanLink);
+                    addedCount++;
+                }
+            });
+            
+            // Mükerrer (aynı) linkleri temizle
+            reels = [...new Set(reels)]; 
+            
+            // Hafızaya kaydet
+            localStorage.setItem('myReels', JSON.stringify(reels));
+            bulkInput.value = "";
+            updateUI();
+            alert(`${addedCount} yeni benzersiz link havuza eklendi!`);
+        }
+
+        function shuffleReel() {
+            if(reels.length === 0) return alert("Liste boş! Önce link ekle.");
+            
+            // Rastgele indeks seç
+            const randomIndex = Math.floor(Math.random() * reels.length);
+            const selected = reels[randomIndex];
+            
+            // Arayüzü güncelle
+            document.getElementById('statusText').innerText = "Sıradaki Reel hazır!";
+            const openBtn = document.getElementById('openBtn');
+            openBtn.href = selected;
+            openBtn.style.display = "inline-block";
+        }
+
+        function updateUI() {
+            document.getElementById('listCount').innerText = `Liste: ${reels.length} link`;
+        }
+
+        function clearList() {
+            if(confirm("Tüm playlist silinsin mi? Bu işlem geri alınamaz.")) {
+                reels = [];
+                localStorage.removeItem('myReels');
+                location.reload(); // Sayfayı yenile
+            }
+        }
+    </script>
+</body>
+</html>
