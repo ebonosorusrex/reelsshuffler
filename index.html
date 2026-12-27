@@ -3,13 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReelShuffle | Şık Rastgele Reels</title>
+    <title>Video Karıştırıcı | Şık Rastgele Video</title>
     <style>
         /* Global Stiller & Karanlık Tema */
+        :root {
+            --bg-body: #0f0f0f;
+            --bg-card: #1a1a1a;
+            --bg-surface: #262626;
+            --border-subtle: #2a2a2a;
+            --border-input: #363636;
+            --text-main: #fafafa;
+            --text-muted: #8e8e8e;
+
+            /* Platform Temaları (Varsayılan: Instagram) */
+            --title-grad: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            --btn-grad: linear-gradient(45deg, #fd1d1d, #fcb045);
+            --accent-solid: #fd1d1d;
+            --accent-secondary: #833ab4;
+            --glow-color: rgba(253, 29, 29, 0.25);
+        }
+
+        body[data-theme="insta"] {
+            --title-grad: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            --btn-grad: linear-gradient(45deg, #fd1d1d, #fcb045);
+            --accent-solid: #fd1d1d;
+            --accent-secondary: #833ab4;
+            --glow-color: rgba(253, 29, 29, 0.25);
+        }
+
+        body[data-theme="tiktok"] {
+            --title-grad: linear-gradient(45deg, #00f2ea, #ff0050);
+            --btn-grad: linear-gradient(45deg, #00f2ea, #ff0050);
+            --accent-solid: #ff0050;
+            --accent-secondary: #00f2ea;
+            --glow-color: rgba(0, 242, 234, 0.25);
+        }
+
+        body[data-theme="yt"] {
+            --title-grad: linear-gradient(45deg, #ff0000, #ff4d4d);
+            --btn-grad: linear-gradient(45deg, #ff0000, #b30000);
+            --accent-solid: #ff0000;
+            --accent-secondary: #990000;
+            --glow-color: rgba(255, 0, 0, 0.25);
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        
         body { 
-            background-color: #0f0f0f; 
-            color: #fafafa; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
             display: flex; 
             justify-content: center; 
             align-items: center; 
@@ -21,31 +63,128 @@
         .app-container {
             width: 100%;
             max-width: 480px;
-            background: #1a1a1a;
+            background: var(--bg-card);
             border-radius: 24px;
-            padding: 30px;
+            padding: 26px 30px 30px 30px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            border: 1px solid #2a2a2a;
+            border: 1px solid var(--border-subtle);
             text-align: center;
+            transition: border-color 0.3s ease;
         }
+
+        /* Üst Sekme Çubuğu (Platformlar + Ayar) */
+        .top-tabs {
+            display: flex;
+            background-color: var(--bg-surface);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border-input);
+            gap: 5px;
+            margin-bottom: 22px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 9px 6px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-main); }
+
+        .tab-btn.active {
+            background: var(--btn-grad);
+            color: #ffffff;
+            box-shadow: 0 4px 12px var(--glow-color);
+        }
+
+        .tab-btn.settings-tab {
+            flex: 0.85;
+            border-left: 1px solid var(--border-input);
+            border-radius: 10px;
+        }
+
+        .tab-btn.settings-tab.active-settings {
+            background-color: #363636;
+            color: #ffffff;
+            border: 1px solid var(--accent-solid);
+        }
+
+        /* Ayar Çekmecesi */
+        .settings-drawer {
+            display: none;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .settings-drawer.open { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .setting-label {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .setting-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .setting-select {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-input);
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .setting-select:focus { border-color: var(--accent-solid); }
 
         /* Başlık */
         h1 { 
             font-size: 1.8rem;
-            margin-bottom: 25px;
-            background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            margin-bottom: 22px;
+            background: var(--title-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 800;
+            transition: all 0.3s ease;
         }
 
-        /* Toplu Giriş Alanı (Görseldeki Alanın Şık Hali) */
+        /* Toplu Giriş Alanı */
         textarea {
             width: 100%;
-            height: 120px;
-            background-color: #262626;
-            color: #fafafa;
-            border: 1px solid #363636;
+            height: 115px;
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-input);
             border-radius: 12px;
             padding: 15px;
             font-size: 0.9rem;
@@ -55,64 +194,73 @@
         }
         textarea:focus {
             outline: none;
-            border-color: #fd1d1d;
+            border-color: var(--accent-solid);
         }
-        textarea::placeholder { color: #8e8e8e; }
+        textarea::placeholder { color: var(--text-muted); }
 
         /* Buton Grubu */
-        .btn-group { display: flex; gap: 10px; margin-bottom: 25px; }
+        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
 
-        /* Genel Buton Stili */
-        button {
+        .action-btn {
             flex: 1;
             padding: 12px;
             border-radius: 10px;
             border: none;
             font-weight: bold;
             cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
+            transition: opacity 0.2s, transform 0.1s, background-color 0.3s;
             font-size: 0.9rem;
         }
-        button:active { transform: scale(0.98); }
-        button:hover { opacity: 0.9; }
+        .action-btn:active { transform: scale(0.98); }
+        .action-btn:hover { opacity: 0.9; }
 
-        /* "Tümünü Listeye Ekle" Butonu (Görseldeki Butonun Şık Hali) */
         .btn-add-bulk {
             background-color: #363636;
             color: white;
             border: 1px solid #444;
         }
 
-        /* Temizle Butonu */
-        .btn-clear { background-color: #833ab4; color: white; }
+        .btn-clear { 
+            background-color: var(--accent-secondary); 
+            color: white; 
+        }
 
-        /* Rastgele Seç Butonu (Ana Eylem) */
+        body[data-theme="tiktok"] .btn-clear { color: #0f0f0f; }
+
+        /* Rastgele Seç Butonu */
         .btn-shuffle {
             width: 100%;
             padding: 16px;
-            background: linear-gradient(45deg, #fd1d1d, #fcb045);
+            background: var(--btn-grad);
             color: white;
             font-size: 1.1rem;
+            font-weight: 800;
+            border: none;
             border-radius: 12px;
-            margin-top: 10px;
+            margin-top: 5px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px var(--glow-color);
+            transition: transform 0.15s, opacity 0.2s, box-shadow 0.3s;
         }
+        .btn-shuffle:active { transform: scale(0.98); }
 
         /* Sonuç Alanı */
         .result-card {
-            background-color: #262626;
+            background-color: var(--bg-surface);
             border-radius: 16px;
             padding: 20px;
-            margin-top: 25px;
-            min-height: 120px;
+            margin-top: 22px;
+            min-height: 125px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             border: 1px dashed #444;
+            transition: border-color 0.3s;
         }
-        #statusText { color: #8e8e8e; font-size: 0.9rem; margin-bottom: 15px; }
 
-        /* Şık İzle Butonu (Başta Gizli) */
+        #statusText { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px; }
+
         #openBtn {
             display: none;
             background-color: #fafafa;
@@ -122,96 +270,352 @@
             border-radius: 20px;
             font-weight: bold;
             font-size: 0.9rem;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, transform 0.15s;
         }
-        #openBtn:hover { background-color: #dbdbdb; }
+        #openBtn:hover { background-color: #dbdbdb; transform: scale(1.03); }
 
         /* Sayaç */
         .count-badge {
             font-size: 0.8rem;
-            color: #8e8e8e;
-            margin-top: 20px;
+            color: var(--text-muted);
+            margin-top: 18px;
             display: block;
         }
     </style>
 </head>
-<body>
+<body data-theme="insta">
     <div class="app-container">
-        <h1>ReelShuffle Pro</h1>
         
-        <textarea id="bulkInput" placeholder="Kopyaladığın Reels linkini buraya yapıştır..."></textarea>
-        
-        <div class="btn-group">
-            <button class="btn-clear" onclick="clearList()">Listeyi Sil</button>
-            <button class="btn-add-bulk" onclick="addBulkLinks()">Tümünü Ekle</button>
+        <!-- Üst Sekmeler: Platform Seçimi + Ayar -->
+        <div class="top-tabs">
+            <button class="tab-btn active" data-platform="insta" onclick="switchPlatform('insta')">Instagram</button>
+            <button class="tab-btn" data-platform="tiktok" onclick="switchPlatform('tiktok')">TikTok</button>
+            <button class="tab-btn" data-platform="yt" onclick="switchPlatform('yt')">YouTube</button>
+            <button class="tab-btn settings-tab" id="settingsTabBtn" onclick="toggleSettings()">⚙️ Ayar</button>
         </div>
 
-        <button class="btn-shuffle" onclick="shuffleReel()">RASTGELE SEÇ 🎲</button>
+        <!-- Ayar Sekmesi İçeriği -->
+        <div class="settings-drawer" id="settingsDrawer">
+            <div class="setting-row">
+                <div>
+                    <span class="setting-label" id="langLabel">Dil / Sprache / Language</span>
+                    <span class="setting-sub" id="langSub">Arayüz dilini seçin</span>
+                </div>
+                <select class="setting-select" id="langSelect" onchange="switchLanguage(this.value)">
+                    <option value="tr">Türkçe</option>
+                    <option value="de">Deutsch</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                </select>
+            </div>
+        </div>
+
+        <h1 id="appTitle">Video Karıştırıcı</h1>
+        
+        <textarea id="bulkInput" placeholder="Kopyaladığın Instagram Reels linklerini buraya yapıştır..."></textarea>
+        
+        <div class="btn-group">
+            <button class="action-btn btn-clear" id="clearBtn" onclick="clearList()">Listeyi Sil</button>
+            <button class="action-btn btn-add-bulk" id="addBtn" onclick="addBulkLinks()">Tümünü Ekle</button>
+        </div>
+
+        <button class="btn-shuffle" id="shuffleBtn" onclick="shuffleVideo()">RASTGELE SEÇ 🎲</button>
         
         <div class="result-card" id="resultCard">
             <p id="statusText">Henüz link seçilmedi.</p>
             <a id="openBtn" target="_blank">Reels'ı Aç 🎬</a>
         </div>
 
-        <span class="count-badge" id="listCount">Liste: 0 link</span>
+        <span class="count-badge" id="listCount">Instagram Listesi: 0 link</span>
     </div>
 
     <script>
-        // Verileri tarayıcı hafızasından (localStorage) yükle
-        let reels = JSON.parse(localStorage.getItem('myReels')) || [];
-        updateUI();
+        const i18n = {
+            tr: {
+                title: 'Video Karıştırıcı',
+                settingsTab: '⚙️ Ayar',
+                langLabel: 'Dil Seçeneği',
+                langSub: 'Arayüz dilini seçin',
+                clearBtn: 'Listeyi Sil',
+                addBtn: 'Tümünü Ekle',
+                shuffleBtn: 'RASTGELE SEÇ 🎲',
+                noSelection: 'Henüz link seçilmedi.',
+                pasteAlert: 'Önce link yapıştır!',
+                addedAlert: (platform, count) => `${platform} havuzuna ${count} benzersiz link işlendi!`,
+                emptyAlert: (platform) => `${platform} listesi boş! Önce link ekle.`,
+                confirmClear: (platform) => `${platform} playlisti silinsin mi? Bu işlem geri alınamaz.`,
+                countText: (platform, count) => `${platform} Listesi: ${count} link`,
+                platforms: {
+                    insta: {
+                        name: 'Instagram',
+                        placeholder: 'Kopyaladığın Instagram Reels linklerini buraya yapıştır...',
+                        readyText: 'Sıradaki Reel hazır!',
+                        btnText: "Reels'ı Aç 🎬"
+                    },
+                    tiktok: {
+                        name: 'TikTok',
+                        placeholder: 'Kopyaladığın TikTok video linklerini buraya yapıştır...',
+                        readyText: 'Sıradaki TikTok hazır!',
+                        btnText: "TikTok'u Aç 🎵"
+                    },
+                    yt: {
+                        name: 'YouTube',
+                        placeholder: 'Kopyaladığın YouTube Shorts / video linklerini buraya yapıştır...',
+                        readyText: 'Sıradaki YouTube videosu hazır!',
+                        btnText: "YouTube'u Aç ▶️"
+                    }
+                }
+            },
+            de: {
+                title: 'Video-Mixer',
+                settingsTab: '⚙️ Einst.',
+                langLabel: 'Sprache',
+                langSub: 'Oberflächensprache wählen',
+                clearBtn: 'Liste löschen',
+                addBtn: 'Alle hinzufügen',
+                shuffleBtn: 'ZUFÄLLIG WÄHLEN 🎲',
+                noSelection: 'Noch kein Link ausgewählt.',
+                pasteAlert: 'Zuerst einen Link einfügen!',
+                addedAlert: (platform, count) => `${count} eindeutige Links zu ${platform} hinzugefügt!`,
+                emptyAlert: (platform) => `${platform}-Liste ist leer! Zuerst Links hinzufügen.`,
+                confirmClear: (platform) => `${platform}-Playlist löschen? Dies kann nicht rückgängig gemacht werden.`,
+                countText: (platform, count) => `${platform}-Liste: ${count} Links`,
+                platforms: {
+                    insta: {
+                        name: 'Instagram',
+                        placeholder: 'Kopierte Instagram-Reels-Links hier einfügen...',
+                        readyText: 'Nächstes Reel bereit!',
+                        btnText: 'Reel öffnen 🎬'
+                    },
+                    tiktok: {
+                        name: 'TikTok',
+                        placeholder: 'Kopierte TikTok-Links hier einfügen...',
+                        readyText: 'Nächstes TikTok bereit!',
+                        btnText: 'TikTok öffnen 🎵'
+                    },
+                    yt: {
+                        name: 'YouTube',
+                        placeholder: 'Kopierte YouTube-Shorts / Links hier einfügen...',
+                        readyText: 'Nächstes YouTube-Video bereit!',
+                        btnText: 'YouTube öffnen ▶️'
+                    }
+                }
+            },
+            en: {
+                title: 'Video Mixer',
+                settingsTab: '⚙️ Settings',
+                langLabel: 'Language',
+                langSub: 'Choose interface language',
+                clearBtn: 'Clear List',
+                addBtn: 'Add All',
+                shuffleBtn: 'PICK RANDOM 🎲',
+                noSelection: 'No link selected yet.',
+                pasteAlert: 'Paste a link first!',
+                addedAlert: (platform, count) => `${count} unique links added to ${platform}!`,
+                emptyAlert: (platform) => `${platform} list is empty! Add links first.`,
+                confirmClear: (platform) => `Delete ${platform} playlist? This cannot be undone.`,
+                countText: (platform, count) => `${platform} List: ${count} links`,
+                platforms: {
+                    insta: {
+                        name: 'Instagram',
+                        placeholder: 'Paste copied Instagram Reels links here...',
+                        readyText: 'Next Reel is ready!',
+                        btnText: 'Open Reel 🎬'
+                    },
+                    tiktok: {
+                        name: 'TikTok',
+                        placeholder: 'Paste copied TikTok links here...',
+                        readyText: 'Next TikTok is ready!',
+                        btnText: 'Open TikTok 🎵'
+                    },
+                    yt: {
+                        name: 'YouTube',
+                        placeholder: 'Paste copied YouTube Shorts / video links here...',
+                        readyText: 'Next YouTube video is ready!',
+                        btnText: 'Open YouTube ▶️'
+                    }
+                }
+            },
+            ja: {
+                title: 'ビデオミキサー',
+                settingsTab: '⚙️ 設定',
+                langLabel: '言語',
+                langSub: '表示言語を選択',
+                clearBtn: 'リスト削除',
+                addBtn: 'すべて追加',
+                shuffleBtn: 'ランダム選択 🎲',
+                noSelection: 'まだリンクが選択されていません。',
+                pasteAlert: '先にリンクを貼り付けてください！',
+                addedAlert: (platform, count) => `${platform}に${count}件の新しいリンクを追加しました！`,
+                emptyAlert: (platform) => `${platform}のリストが空です！先にリンクを追加してください。`,
+                confirmClear: (platform) => `${platform}のリストを削除しますか？元に戻せません。`,
+                countText: (platform, count) => `${platform}リスト: ${count}件`,
+                platforms: {
+                    insta: {
+                        name: 'Instagram',
+                        placeholder: 'コピーしたInstagram Reelsのリンクを貼り付け...',
+                        readyText: '次のReelの準備ができました！',
+                        btnText: 'Reelを開く 🎬'
+                    },
+                    tiktok: {
+                        name: 'TikTok',
+                        placeholder: 'コピーしたTikTokのリンクを貼り付け...',
+                        readyText: '次のTikTokの準備ができました！',
+                        btnText: 'TikTokを開く 🎵'
+                    },
+                    yt: {
+                        name: 'YouTube',
+                        placeholder: 'コピーしたYouTube Shorts / 動画リンクを貼り付け...',
+                        readyText: '次のYouTube動画の準備ができました！',
+                        btnText: 'YouTubeを開く ▶️'
+                    }
+                }
+            }
+        };
+
+        const platformStorage = {
+            insta: { key: 'myReels', domains: ['instagram.com'] },
+            tiktok: { key: 'myTikToks', domains: ['tiktok.com'] },
+            yt: { key: 'myYouTubeShorts', domains: ['youtube.com', 'youtu.be'] }
+        };
+
+        let currentPlatform = 'insta';
+        let currentLang = localStorage.getItem('vk_lang') || 'tr';
+        let lastSelectedUrl = null;
+
+        function getVideos(platform) {
+            return JSON.parse(localStorage.getItem(platformStorage[platform].key)) || [];
+        }
+
+        function saveVideos(platform, list) {
+            localStorage.setItem(platformStorage[platform].key, JSON.stringify(list));
+        }
+
+        function applyLanguage() {
+            const dict = i18n[currentLang] || i18n.tr;
+            const pDict = dict.platforms[currentPlatform];
+
+            document.documentElement.lang = currentLang;
+            document.getElementById('langSelect').value = currentLang;
+            document.getElementById('appTitle').innerText = dict.title;
+            document.getElementById('settingsTabBtn').innerText = dict.settingsTab;
+            document.getElementById('langLabel').innerText = dict.langLabel;
+            document.getElementById('langSub').innerText = dict.langSub;
+            document.getElementById('clearBtn').innerText = dict.clearBtn;
+            document.getElementById('addBtn').innerText = dict.addBtn;
+            document.getElementById('shuffleBtn').innerText = dict.shuffleBtn;
+            document.getElementById('bulkInput').placeholder = pDict.placeholder;
+
+            const openBtn = document.getElementById('openBtn');
+            const statusText = document.getElementById('statusText');
+
+            if (lastSelectedUrl) {
+                statusText.innerText = pDict.readyText;
+                openBtn.innerText = pDict.btnText;
+            } else {
+                statusText.innerText = dict.noSelection;
+            }
+
+            updateUI();
+        }
+
+        function switchLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('vk_lang', lang);
+            applyLanguage();
+        }
+
+        function switchPlatform(platform) {
+            currentPlatform = platform;
+            lastSelectedUrl = null;
+
+            document.body.setAttribute('data-theme', platform);
+
+            document.querySelectorAll('.tab-btn[data-platform]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.platform === platform);
+            });
+
+            document.getElementById('openBtn').style.display = 'none';
+            applyLanguage();
+        }
+
+        function toggleSettings() {
+            const drawer = document.getElementById('settingsDrawer');
+            const settingsBtn = document.getElementById('settingsTabBtn');
+            const isOpen = drawer.classList.toggle('open');
+            settingsBtn.classList.toggle('active-settings', isOpen);
+        }
 
         function addBulkLinks() {
+            const dict = i18n[currentLang];
+            const pDict = dict.platforms[currentPlatform];
             const bulkInput = document.getElementById('bulkInput');
-            if (!bulkInput.value.trim()) return alert("Önce link yapıştır!");
 
-            const lines = bulkInput.value.split('\n'); // Her satırı ayrı link sayar
+            if (!bulkInput.value.trim()) return alert(dict.pasteAlert);
+
+            const storage = platformStorage[currentPlatform];
+            let currentList = getVideos(currentPlatform);
+            const lines = bulkInput.value.split('\n');
             let addedCount = 0;
-            
+
             lines.forEach(line => {
-                let cleanLink = line.trim();
-                // Basit bir doğrulama: instagram içeriyorsa ekle
-                if(cleanLink.includes("instagram.com")) {
-                    reels.push(cleanLink);
+                const cleanLink = line.trim();
+                const isValidDomain = storage.domains.some(domain => cleanLink.includes(domain));
+                if (isValidDomain) {
+                    currentList.push(cleanLink);
                     addedCount++;
                 }
             });
-            
-            // Mükerrer (aynı) linkleri temizle
-            reels = [...new Set(reels)]; 
-            
-            // Hafızaya kaydet
-            localStorage.setItem('myReels', JSON.stringify(reels));
-            bulkInput.value = "";
+
+            currentList = [...new Set(currentList)];
+            saveVideos(currentPlatform, currentList);
+
+            bulkInput.value = '';
             updateUI();
-            alert(`${addedCount} yeni benzersiz link havuza eklendi!`);
+            alert(dict.addedAlert(pDict.name, addedCount));
         }
 
-        function shuffleReel() {
-            if(reels.length === 0) return alert("Liste boş! Önce link ekle.");
-            
-            // Rastgele indeks seç
-            const randomIndex = Math.floor(Math.random() * reels.length);
-            const selected = reels[randomIndex];
-            
-            // Arayüzü güncelle
-            document.getElementById('statusText').innerText = "Sıradaki Reel hazır!";
+        function shuffleVideo() {
+            const dict = i18n[currentLang];
+            const pDict = dict.platforms[currentPlatform];
+            const currentList = getVideos(currentPlatform);
+
+            if (currentList.length === 0) {
+                return alert(dict.emptyAlert(pDict.name));
+            }
+
+            const randomIndex = Math.floor(Math.random() * currentList.length);
+            lastSelectedUrl = currentList[randomIndex];
+
+            document.getElementById('statusText').innerText = pDict.readyText;
             const openBtn = document.getElementById('openBtn');
-            openBtn.href = selected;
-            openBtn.style.display = "inline-block";
-        }
-
-        function updateUI() {
-            document.getElementById('listCount').innerText = `Liste: ${reels.length} link`;
+            openBtn.href = lastSelectedUrl;
+            openBtn.innerText = pDict.btnText;
+            openBtn.style.display = 'inline-block';
         }
 
         function clearList() {
-            if(confirm("Tüm playlist silinsin mi? Bu işlem geri alınamaz.")) {
-                reels = [];
-                localStorage.removeItem('myReels');
-                location.reload(); // Sayfayı yenile
+            const dict = i18n[currentLang];
+            const pDict = dict.platforms[currentPlatform];
+            const storage = platformStorage[currentPlatform];
+
+            if (confirm(dict.confirmClear(pDict.name))) {
+                localStorage.removeItem(storage.key);
+                lastSelectedUrl = null;
+                document.getElementById('statusText').innerText = dict.noSelection;
+                document.getElementById('openBtn').style.display = 'none';
+                updateUI();
             }
         }
+
+        function updateUI() {
+            const dict = i18n[currentLang];
+            const pDict = dict.platforms[currentPlatform];
+            const currentList = getVideos(currentPlatform);
+            document.getElementById('listCount').innerText = dict.countText(pDict.name, currentList.length);
+        }
+
+        applyLanguage();
     </script>
 </body>
 </html>
